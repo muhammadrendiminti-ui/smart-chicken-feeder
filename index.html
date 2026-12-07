@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Feeder - Automatic Feeding System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🐓</div>
+      <div>
+        <strong>Smart Feeder</strong>
+        <small>Automatic Feeding System</small>
+      </div>
+    </div>
+
+    <div class="menu-label">MENU UTAMA</div>
+
+    <nav class="nav-menu">
+      <button class="nav-link active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav-link" data-page="control">◉ Kontrol Pakan</button>
+      <button class="nav-link" data-page="schedule">◷ Jadwal Pakan</button>
+      <button class="nav-link" data-page="monitoring">⌁ Monitoring</button>
+      <button class="nav-link" data-page="history">▤ Riwayat Pakan</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="dot"></span>
+      <span id="sidebarConnection">Menghubungkan broker...</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">SISTEM INTERNET OF THINGS</div>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+
+      <div class="connection-pill">
+        <span class="dot" id="headerDot"></span>
+        <span id="connectionText">Menghubungkan MQTT</span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+
+      <div class="welcome-banner">
+        <div>
+          <div class="eyebrow green-text">SMART CHICKEN FEEDER</div>
+          <h2>Selamat datang!</h2>
+          <p>Pantau dan kendalikan sistem pemberi pakan ayam dari satu dashboard.</p>
+        </div>
+        <div class="welcome-chicken">🐓</div>
+      </div>
+
+      <div class="stats-grid four">
+        <article class="stat-card">
+          <span>Status ESP32</span>
+          <strong id="dashEsp">Menunggu ESP32</strong>
+          <small id="dashEspNote">Menunggu data perangkat</small>
+        </article>
+
+        <article class="stat-card">
+          <span>Mode Sistem</span>
+          <strong id="dashMode">Otomatis</strong>
+          <small>Mode operasi perangkat</small>
+        </article>
+
+        <article class="stat-card">
+          <span>Pemberian Pakan</span>
+          <strong id="feedCount">0 kali</strong>
+          <small>Perintah manual dari dashboard</small>
+        </article>
+
+        <article class="stat-card">
+          <span>Status Servo</span>
+          <strong id="dashServo">Belum diketahui</strong>
+          <small>Status dari ESP32</small>
+        </article>
+      </div>
+
+      <div class="two-column dashboard-columns">
+        <article class="panel quick-panel">
+          <h3>Kontrol Cepat</h3>
+          <p>Kirim perintah pemberian pakan manual.</p>
+          <button class="primary-button" id="quickFeed">
+            ▶ Beri Pakan Sekarang
+          </button>
+        </article>
+
+        <article class="panel">
+          <h3>Jadwal Pemberian Pakan</h3>
+          <div class="schedule-summary" id="dashboardSchedule"></div>
+        </article>
+      </div>
+
+      <article class="panel recent-panel">
+        <h3>Aktivitas Terbaru</h3>
+        <div id="recentActivity" class="muted">Belum ada aktivitas.</div>
+      </article>
+    </section>
+
+    <!-- KONTROL PAKAN -->
+    <section class="page" id="page-control">
+
+      <div class="section-intro">
+        <div class="eyebrow">PENGENDALIAN PERANGKAT</div>
+        <h2>Kontrol Pakan</h2>
+        <p>Kirim perintah pemberian pakan ke ESP32 melalui MQTT.</p>
+      </div>
+
+      <div class="two-column control-columns">
+
+        <article class="panel manual-panel">
+          <div class="feed-icon">🌾</div>
+          <h3>Pemberian Pakan Manual</h3>
+          <p>Tekan tombol untuk menjalankan mekanisme servo sesuai program ESP32.</p>
+
+          <button class="primary-button" id="manualFeed">
+            ▶ Beri Pakan Sekarang
+          </button>
+
+          <small id="commandMessage" class="command-message">
+            Siap menerima perintah.
+          </small>
+        </article>
+
+        <article class="panel device-panel">
+          <h3>Status Perangkat</h3>
+
+          <div class="device-row">
+            <span>ESP32</span>
+            <strong id="controlEsp">Menunggu</strong>
+          </div>
+
+          <div class="device-row">
+            <span>Servo</span>
+            <strong id="controlServo">Belum diketahui</strong>
+          </div>
+
+          <div class="device-row">
+            <span>Mode</span>
+            <strong id="controlMode">Otomatis</strong>
+          </div>
+
+          <div class="device-row">
+            <span>Broker MQTT</span>
+            <strong id="controlBroker">Menghubungkan</strong>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- JADWAL PAKAN -->
+    <section class="page" id="page-schedule">
+
+      <div class="section-intro">
+        <div class="eyebrow">OTOMATISASI</div>
+        <h2>Jadwal Pakan</h2>
+        <p>Atur tiga waktu pemberian pakan dan kirim ke ESP32.</p>
+      </div>
+
+      <div class="two-column schedule-columns">
+
+        <article class="panel">
+          <h3>Pengaturan Jadwal</h3>
+
+          <label class="time-row">
+            <span>Pagi</span>
+            <input type="time" id="morningTime" value="07:00">
+          </label>
+
+          <label class="time-row">
+            <span>Siang</span>
+            <input type="time" id="noonTime" value="12:00">
+          </label>
+
+          <label class="time-row">
+            <span>Sore</span>
+            <input type="time" id="eveningTime" value="17:00">
+          </label>
+
+          <button class="save-button" id="saveSchedule">
+            Simpan dan Kirim Jadwal
+          </button>
+
+          <small id="scheduleMessage" class="form-message">
+            Jadwal awal ditampilkan.
+          </small>
+        </article>
+
+        <article class="panel">
+          <h3>Jadwal Tersimpan di Browser</h3>
+
+          <div id="savedSchedule" class="schedule-summary"></div>
+
+          <div class="info-note">
+            Jadwal dikirim melalui MQTT dengan format
+            <code>JADWAL|07:00|12:00|17:00</code>.
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- MONITORING -->
+    <section class="page" id="page-monitoring">
+
+      <div class="section-intro">
+        <div class="eyebrow">PEMANTAUAN PERANGKAT</div>
+        <h2>Monitoring</h2>
+        <p>Status berdasarkan pesan terakhir yang diterima dari ESP32.</p>
+      </div>
+
+      <div class="stats-grid four monitoring-stats">
+
+        <article class="stat-card">
+          <span>Koneksi ESP32</span>
+          <strong id="monitorEsp">Offline</strong>
+          <small id="monitorEspNote">Belum menerima data</small>
+        </article>
+
+        <article class="stat-card">
+          <span>Status Servo</span>
+          <strong id="monitorServo">Tidak diketahui</strong>
+        </article>
+
+        <article class="stat-card">
+          <span>Mode Sistem</span>
+          <strong id="monitorMode">Otomatis</strong>
+        </article>
+
+        <article class="stat-card">
+          <span>Koneksi Broker</span>
+          <strong id="monitorBroker">Menghubungkan</strong>
+        </article>
+
+      </div>
+
+      <article class="panel last-data">
+        <h3>Data Status Terakhir</h3>
+        <pre id="lastPayload">Belum ada data status dari ESP32.</pre>
+      </article>
+
+      <div class="info-note monitoring-note">
+        Rangkaian belum memiliki sensor ketinggian atau berat pakan.
+        Karena itu dashboard tidak menampilkan persentase sisa pakan.
+      </div>
+    </section>
+
+    <!-- RIWAYAT PAKAN -->
+    <section class="page" id="page-history">
+
+      <div class="section-intro">
+        <div class="eyebrow">CATATAN AKTIVITAS</div>
+        <h2>Riwayat Pakan</h2>
+        <p>Catatan perintah dan konfirmasi status dari ESP32.</p>
+      </div>
+
+      <article class="panel history-panel">
+
+        <div class="history-heading">
+          <h3>Riwayat Aktivitas</h3>
+          <button class="outline-button" id="clearHistory">
+            Hapus Riwayat
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Aktivitas</th>
+                <th>Sumber</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="4" class="empty-cell">Belum ada riwayat.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </article>
+
+      <p class="history-footnote">
+        Riwayat mencatat perintah website dan konfirmasi ESP32,
+        bukan konfirmasi sensor bahwa pakan benar-benar keluar.
+      </p>
+    </section>
+
+    <footer>
+      Smart Chicken Feeder • ESP32 + Wokwi + MQTT EMQX
+    </footer>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Library MQTT -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <!-- JavaScript -->
+  <script src="script.js"></script>
+
+</body>
+</html>
